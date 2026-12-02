@@ -99,12 +99,24 @@ jobs:
               gh release delete "$tag" --yes --cleanup-tag || true
             done
 
+      - name: Build lynkco.zip
+        run: |
+          # hacs.json sets zip_release, so HACS installs this asset instead of
+          # the source tree, and its download count is what HACS shows as
+          # "Downloads". The zip holds the contents of custom_components/lynkco
+          # at its top level, as HACS expects. git archive takes the committed
+          # tree (with the version bump), so no __pycache__ or stray files.
+          git archive --format=zip -o "$RUNNER_TEMP/lynkco.zip" HEAD:custom_components/lynkco
+          unzip -l "$RUNNER_TEMP/lynkco.zip"
+
       - name: Create tag and release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # The zip goes up with the release itself: a release HACS sees
+          # without it fails to install.
           tag="v${{ steps.version.outputs.version }}"
-          gh release create "$tag" \
+          gh release create "$tag" "$RUNNER_TEMP/lynkco.zip" \
             --title "$tag" \
             --notes-file "${{ steps.notes.outputs.file }}" \
             --target main

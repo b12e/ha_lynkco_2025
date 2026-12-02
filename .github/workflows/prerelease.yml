@@ -71,13 +71,23 @@ jobs:
               gh release delete "$tag" --yes --cleanup-tag || true
             done
 
+      - name: Build lynkco.zip from the pull request
+        env:
+          SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          # HACS installs pre-releases from the zip too (hacs.json sets
+          # zip_release), so it must hold the pull request's code, not main's.
+          git fetch --depth=1 origin "refs/pull/${PR}/head"
+          git archive --format=zip -o "$RUNNER_TEMP/lynkco.zip" "${SHA}:custom_components/lynkco"
+          unzip -l "$RUNNER_TEMP/lynkco.zip"
+
       - name: Create pre-release
         env:
           VERSION: ${{ steps.prerelease.outputs.version }}
           SHA: ${{ steps.pr.outputs.sha }}
         run: |
           tag="v${VERSION}"
-          gh release create "$tag" \
+          gh release create "$tag" "$RUNNER_TEMP/lynkco.zip" \
             --title "$tag" \
             --notes "Pre-release from PR #${PR}" \
             --prerelease \
