@@ -53,6 +53,15 @@ class LynkCoConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_auth_url(self, user_input=None):
         """Step 2: User has opened the URL — ask for the redirect."""
+        if user_input is None:
+            # Not a press on Next: Home Assistant runs the step again without
+            # input when a flow it started itself (re-authentication) is opened.
+            # Show the link, or the user lands on the paste page without one.
+            return self.async_show_form(
+                step_id="auth_url",
+                description_placeholders={"auth_url": self._auth_url},
+                data_schema=vol.Schema({}),
+            )
         return self.async_show_form(
             step_id="paste_redirect",
             data_schema=vol.Schema(
