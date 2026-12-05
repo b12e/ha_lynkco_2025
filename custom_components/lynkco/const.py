@@ -22,6 +22,11 @@ IAM_BASE = f"{API_BASE}/mobile-app/iamservice/v1"
 
 # Signature
 SIGNATURE_VERSION = "v2"
+
+# The app release the requests present themselves as (version name and build
+# number of the Android app). Keep the pair together when moving to a newer one.
+APP_VERSION = "2.69.1"
+APP_BUILD_NUMBER = "8482"
 SIGNATURE_BASE_URLS = [
     f"{API_BASE}/mobile-app/love/v1/",
     f"{API_BASE}/mobile-app/love-remote-command/v1/",

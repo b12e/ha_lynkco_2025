@@ -26,13 +26,21 @@ from custom_components.lynkco.api import (
     LynkCoAuthError,
     LynkCoTransientError,
 )
-from custom_components.lynkco.const import COMMAND_BASE, IAM_BASE, LOGIN_B2C_URL, LOVE_BASE
+from custom_components.lynkco.const import (
+    APP_BUILD_NUMBER,
+    APP_VERSION,
+    COMMAND_BASE,
+    IAM_BASE,
+    LOGIN_B2C_URL,
+    LOVE_BASE,
+)
 
 VIN = "TESTVIN0000000001"
 EMAIL = "user@example.com"
 TOKEN_URL = f"{LOGIN_B2C_URL}oauth2/v2.0/token"
 VEHICLE_DATA_URL = f"{LOVE_BASE}/vehicle/{VIN}/vehicle_data"
 VEHICLE_DATA = {"driveModeEnabled": False}
+CHARGE_STATE_URL = f"{LOVE_BASE}/vehicle/{VIN}/charge_state"
 LOCATION_URL = f"{LOVE_BASE}/vehicle/{VIN}/location_state"
 LOCATION = {"vehicleUpdatedAt": "2026-11-01T12:00:00Z"}
 VALIDATE_SESSION_URL = f"{IAM_BASE}/validate-session"
@@ -483,3 +491,67 @@ async def test_close_windows_sends_the_window_close_command(
 
     assert await build_api(hass, make_token).close_windows(VIN) == accepted
     assert methods(aioclient_mock) == ["POST"]
+
+
+async def test_charge_state_names_the_time_zone_like_the_app(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, make_token: Callable
+) -> None:
+    """The app sends X-Time-Zone on charge_state, and its own version on every request."""
+    api = LynkCoAPI(
+        async_get_clientsession(hass),
+        make_token({"email": EMAIL}),
+        "refresh-token",
+        "device-id",
+        time_zone="Europe/Amsterdam",
+    )
+    aioclient_mock.get(CHARGE_STATE_URL, json={"batteryState": {}})
+    aioclient_mock.get(VEHICLE_DATA_URL, json=VEHICLE_DATA)
+
+    await api.get_charge_state(VIN)
+    await api.get_vehicle_data(VIN)
+
+    charge, vehicle = (call[3] for call in aioclient_mock.mock_calls)
+    assert charge["X-Time-Zone"] == "Europe/Amsterdam"
+    assert "X-Time-Zone" not in vehicle  # the app sends it on a few requests only
+    for sent in (charge, vehicle):
+        assert sent["X-App-Version"] == APP_VERSION
+        assert sent["X-App-Build-Number"] == APP_BUILD_NUMBER
+        assert sent["X-SIGNATURE"]  # the extra header does not replace the signed ones
+
+
+async def test_charge_state_without_a_time_zone_sends_no_header(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, make_token: Callable
+) -> None:
+    """A client built without a time zone (the login flow) leaves the header out."""
+    api = build_api(hass, make_token)
+    aioclient_mock.get(CHARGE_STATE_URL, json={"batteryState": {}})
+
+    await api.get_charge_state(VIN)
+
+    assert "X-Time-Zone" not in aioclient_mock.mock_calls[0][3]
+
+
+async def test_time_zone_header_survives_the_retry_after_a_token_refresh(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, make_token: Callable
+) -> None:
+    """The request repeated after a 401 carries the same extra header."""
+    api = LynkCoAPI(
+        async_get_clientsession(hass),
+        make_token({"email": EMAIL}),
+        "refresh-token",
+        "device-id",
+        time_zone="Europe/Amsterdam",
+    )
+    aioclient_mock.post(
+        TOKEN_URL,
+        json={"access_token": make_token({"email": EMAIL}), "refresh_token": "new-refresh"},
+    )
+    aioclient_mock.get(
+        CHARGE_STATE_URL, side_effect=answers({"status": 401}, {"json": {"batteryState": {}}})
+    )
+
+    await api.get_charge_state(VIN)
+
+    gets = [call for call in aioclient_mock.mock_calls if call[0].upper() == "GET"]
+    assert len(gets) == 2
+    assert all(call[3]["X-Time-Zone"] == "Europe/Amsterdam" for call in gets)

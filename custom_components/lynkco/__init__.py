@@ -348,6 +348,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.data[CONF_REFRESH_TOKEN],
         entry.data[CONF_DEVICE_ID],
         on_token_refresh=_persist_tokens,
+        time_zone=hass.config.time_zone,
     )
 
     # An expired session that cannot be refreshed raises ConfigEntryAuthFailed:
