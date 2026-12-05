@@ -14,6 +14,8 @@ import pkce
 
 from .const import (
     API_BASE,
+    APP_BUILD_NUMBER,
+    APP_VERSION,
     CLIENT_ID,
     COMMAND_BASE,
     IAM_BASE,
@@ -131,8 +133,11 @@ class LynkCoAPI:
         refresh_token: str,
         device_id: str,
         on_token_refresh: callable | None = None,
+        time_zone: str | None = None,
     ) -> None:
         self._session = session
+        # IANA name ("Europe/Brussels"), sent where the app sends its own, see get_charge_state
+        self._time_zone = time_zone
         self._access_token = access_token
         self._refresh_token = refresh_token
         self._device_id = device_id
@@ -194,18 +199,20 @@ class LynkCoAPI:
             "X-SIGNATURE-VERSION": SIGNATURE_VERSION,
             "X-SIGNATURE": sig,
             "X-App-Name": "Lynk&Co",
-            "X-App-Version": "2.67.0",
-            "X-App-Build-Number": "8455",
+            "X-App-Version": APP_VERSION,
+            "X-App-Build-Number": APP_BUILD_NUMBER,
             "X-Device-OS-Version": "14",
             "X-Device-Model": "Pixel 8",
             "X-Device-Language": "en",
             "Content-Type": "application/json",
         }
 
-    async def _request(self, method: str, url: str, **kwargs) -> dict:
+    async def _request(
+        self, method: str, url: str, *, extra_headers: dict | None = None, **kwargs
+    ) -> dict:
         token = self._access_token
         path = _extract_path(url)
-        headers = self._build_headers(url)
+        headers = {**self._build_headers(url), **(extra_headers or {})}
         async with self._session.request(
             method, url, headers=headers, timeout=REQUEST_TIMEOUT, **kwargs
         ) as resp:
@@ -226,7 +233,7 @@ class LynkCoAPI:
                 # in flight or while waiting for the lock: then a retry is enough.
                 if self._access_token == token:
                     await self._refresh_tokens_locked()
-        headers = self._build_headers(url)
+        headers = {**self._build_headers(url), **(extra_headers or {})}
         async with self._session.request(
             method, url, headers=headers, timeout=REQUEST_TIMEOUT, **kwargs
         ) as retry:
@@ -410,7 +417,11 @@ class LynkCoAPI:
         return await self._request("GET", f"{LOVE_BASE}/vehicle/{vin}/location_state")
 
     async def get_charge_state(self, vin: str) -> dict:
-        return await self._request("GET", f"{LOVE_BASE}/vehicle/{vin}/charge_state")
+        # The app names its time zone on this request, and only on a few others
+        extra = {"X-Time-Zone": self._time_zone} if self._time_zone else None
+        return await self._request(
+            "GET", f"{LOVE_BASE}/vehicle/{vin}/charge_state", extra_headers=extra
+        )
 
     async def get_climate_state(self, vin: str) -> dict:
         return await self._request("GET", f"{LOVE_BASE}/vehicle/{vin}/climate_state")
