@@ -11,7 +11,7 @@
       },
       "paste_redirect": {
         "title": "Coller l'URL de redirection",
-        "description": "Collez l'URL complète msauth://... depuis l'en-tête Emplacement des DevTools du navigateur.",
+        "description": "Collez l'URL complète msauth://... depuis l'en-tête Emplacement des DevTools du navigateur.\n\nPas encore de code, ou a-t-il expiré ? Ouvrez à nouveau l'URL de connexion :\n\n{auth_url}",
         "data": {
           "redirect_url": "URL de redirection"
         }
