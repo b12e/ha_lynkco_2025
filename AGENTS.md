@@ -59,7 +59,7 @@ Lynk & Co cars, talking to the API of the official app. Layout:
   msauth redirect; `diagnostics.py`: the redacted download.
 - `strings.json` and `translations/{en,de,es,fr,nl}.json`: `strings.json`
   and `en.json` are identical, all five languages carry the same keys.
-- `tests/`: pytest with pytest-homeassistant-custom-component.
+- `tests/`: pytest with pytest-homeassistant.
 
 ## How to work
 

@@ -2,3 +2,6 @@
 testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# Home Assistant has to install its httpx alias before respx is imported.
+addopts = "-p no:respx"

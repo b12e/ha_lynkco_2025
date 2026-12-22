@@ -1,2 +1,4 @@
-pytest-homeassistant-custom-component
+# The bluetooth extra pins the habluetooth version that matches Home Assistant. Without it pip
+# installs the newest one, and the harness patches functions that may be gone there.
+pytest-homeassistant[bluetooth]
 pkce>=1.0.3
