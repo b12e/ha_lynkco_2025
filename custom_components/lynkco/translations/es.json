@@ -11,7 +11,7 @@
       },
       "paste_redirect": {
         "title": "Pegar URL de redirección",
-        "description": "Pega la URL completa msauth://... del encabezado Ubicación de las DevTools del navegador.",
+        "description": "Pega la URL completa msauth://... del encabezado Ubicación de las DevTools del navegador.\n\n¿Aún no tienes el código o ha caducado? Abre de nuevo la URL de inicio de sesión:\n\n{auth_url}",
         "data": {
           "redirect_url": "URL de redirección"
         }

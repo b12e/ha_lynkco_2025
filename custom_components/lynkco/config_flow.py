@@ -62,12 +62,22 @@ class LynkCoConfigFlow(ConfigFlow, domain=DOMAIN):
                 description_placeholders={"auth_url": self._auth_url},
                 data_schema=vol.Schema({}),
             )
+        return self._show_paste_form()
+
+    def _show_paste_form(self, errors: dict[str, str] | None = None):
+        """Show the paste page, with the login link for whoever has to log in again.
+
+        A re-authentication stays on this page until Home Assistant restarts, and
+        a code that was refused needs a new login. The link has to be the one of
+        this flow: its code challenge belongs to the stored verifier.
+        """
         return self.async_show_form(
             step_id="paste_redirect",
+            description_placeholders={"auth_url": self._auth_url},
             data_schema=vol.Schema(
                 {vol.Required("redirect_url"): str}
             ),
-            errors={},
+            errors=errors or {},
         )
 
     async def async_step_paste_redirect(self, user_input=None):
@@ -138,13 +148,7 @@ class LynkCoConfigFlow(ConfigFlow, domain=DOMAIN):
                                     },
                                 )
 
-        return self.async_show_form(
-            step_id="paste_redirect",
-            data_schema=vol.Schema(
-                {vol.Required("redirect_url"): str}
-            ),
-            errors=errors,
-        )
+        return self._show_paste_form(errors)
 
     async def async_step_reauth(self, entry_data=None):
         """Handle re-authentication (opened from the Repairs entry).

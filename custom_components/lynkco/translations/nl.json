@@ -11,7 +11,7 @@
       },
       "paste_redirect": {
         "title": "Plak omleidings-URL",
-        "description": "Plak de volledige msauth://... URL uit de Locatie-header van de browser DevTools.",
+        "description": "Plak de volledige msauth://... URL uit de Locatie-header van de browser DevTools.\n\nNog geen code, of is die verlopen? Open de inlog-URL opnieuw:\n\n{auth_url}",
         "data": {
           "redirect_url": "Omleidings-URL"
         }

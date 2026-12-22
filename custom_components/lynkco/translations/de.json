@@ -11,7 +11,7 @@
       },
       "paste_redirect": {
         "title": "Umleitungs-URL einfügen",
-        "description": "Fügen Sie die vollständige msauth://... URL aus dem Standort-Header der Browser-DevTools ein.",
+        "description": "Fügen Sie die vollständige msauth://... URL aus dem Standort-Header der Browser-DevTools ein.\n\nNoch kein Code oder ist er abgelaufen? Öffnen Sie die Anmelde-URL erneut:\n\n{auth_url}",
         "data": {
           "redirect_url": "Umleitungs-URL"
         }

@@ -11,7 +11,7 @@
       },
       "paste_redirect": {
         "title": "Paste Redirect URL",
-        "description": "Paste the full msauth://... URL from the browser DevTools Location header.",
+        "description": "Paste the full msauth://... URL from the browser DevTools Location header.\n\nNo code yet, or did it expire? Open the login URL again:\n\n{auth_url}",
         "data": {
           "redirect_url": "Redirect URL"
         }
