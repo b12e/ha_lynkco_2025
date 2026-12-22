@@ -17,7 +17,7 @@ Pull requests are welcome too. To keep them easy to review and release:
 - One change per pull request, against `main`.
 - Give it a conventional title (`feat: ...`, `fix: ...`). The squash commit takes it, and it becomes the line in the release notes. `chore:`, `docs:` and `test:` changes do not show up there.
 - If the change breaks existing setups (renamed entities, changed states or modes, removed actions), add a line starting with `Breaking:` to the description. It ends up in the caution block at the top of the release notes.
-- Run the tests before pushing: `pip install -r requirements_test.txt`, then `python -m pytest` (Python 3.14; the harness is pytest-homeassistant-custom-component). CI runs them as well, plus hassfest and the HACS validation.
+- Run the tests before pushing: `pip install -r requirements_test.txt`, then `python -m pytest` (Python 3.14; the harness is pytest-homeassistant). CI runs them as well, plus hassfest and the HACS validation.
 - Keep VINs, tokens, coordinates and addresses out of log messages, test fixtures and the pull request itself. `redact_vin` exists for a reason.
 
 ## Using an LLM

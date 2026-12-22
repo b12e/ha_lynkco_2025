@@ -11,7 +11,7 @@ from homeassistant.const import ATTR_ENTITY_ID, ATTR_TEMPERATURE
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
-from pytest_homeassistant_custom_component.common import MockConfigEntry, mock_restore_cache
+from pytest_homeassistant.common import MockConfigEntry, mock_restore_cache
 
 from custom_components.lynkco import climate as climate_module
 from custom_components.lynkco.api import LynkCoAPI
